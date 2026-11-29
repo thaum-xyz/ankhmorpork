@@ -192,7 +192,7 @@ spec:
                   key: apiKey
                   name: sonarr-api-key
                   optional: true
-          image: mikefarah/yq:4.54.2
+          image: mikefarah/yq:4.54.3
           name: render-config
           resources:
             limits:
