@@ -1,0 +1,54 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hmi
+spec:
+  groups:
+    - name: hmi.rules
+      rules:
+        # hmi-probe on the panel restarts the browser after 3 bad minutes and
+        # reboots after 3 failed restarts, so 15 minutes means that did not help.
+        - alert: HmiPanelPageBad
+          annotations:
+            description: The wall panel {{ $labels.node }} has not shown a working Home Assistant page for 15 minutes; its own restarts and reboot did not bring it back. The heating keeps running; the household cannot use the panel.
+            summary: The wall panel is not showing Home Assistant
+          expr: max by (instance, node) (hmi_panel_state{state=~"hung|nopage|nobrowser|disconnected"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+        # The probe never starts a browser someone switched off from Home Assistant.
+        - alert: HmiPanelBrowserOff
+          annotations:
+            description: The browser on the wall panel {{ $labels.node }} has been switched off for an hour (Systemd kiosk in Home Assistant). The screen shows a console until it is switched back on.
+            summary: The wall panel's browser is switched off
+          expr: max by (instance, node) (hmi_panel_state{state="stopped"}) == 1
+          for: 1h
+          labels:
+            severity: warning
+        # The Panel dashboard is laid out for exactly 800x480; a browser or
+        # frontend update can make a tab taller. Only the tab on screen is measured.
+        - alert: HmiPanelDoesNotFit
+          annotations:
+            description: The page on the wall panel {{ $labels.node }} has been taller than the 800x480 screen for an hour, so part of the tab on screen is cut off. Usually a Chromium or Home Assistant frontend update; rearrange the tab.
+            summary: A wall panel tab no longer fits the screen
+          expr: max by (instance, node) (hmi_panel_state{state="scrolls"}) == 1
+          for: 1h
+          labels:
+            severity: warning
+        # A dead probe leaves its last verdict in the file forever.
+        - alert: HmiPanelProbeStale
+          annotations:
+            description: hmi-probe on {{ $labels.node }} has not written its result for 10 minutes; the page state shown for the panel is old and nothing restarts a hung browser.
+            summary: The wall panel's page probe is not running
+          expr: time() - node_textfile_mtime_seconds{job="scrapeConfig/lancre/node-exporter", file=~".*/hmi_panel\\.prom"} > 600
+          for: 5m
+          labels:
+            severity: warning
+        - alert: HmiPanelDown
+          annotations:
+            description: The wall panel {{ $labels.node }} has not answered a scrape for 10 minutes. It is off, off the network, or hung.
+            summary: The wall panel is down
+          expr: up{job="scrapeConfig/lancre/node-exporter", node="hmi"} == 0
+          for: 10m
+          labels:
+            severity: warning
