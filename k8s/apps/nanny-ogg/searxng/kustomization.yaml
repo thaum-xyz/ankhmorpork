@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Web search for the tool server only: no Ingress, no UI users. The tool
+# server falls back to the recipe sites' own search pages when the engines
+# behind SearXNG throttle it.
+resources:
+  - secret.yaml
+  - service.yaml
+  - deployment.yaml
+configMapGenerator:
+  - name: searxng-settings
+    files:
+      - settings.yml

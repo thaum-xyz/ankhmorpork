@@ -1,0 +1,37 @@
+# SearXNG for Nanny Ogg: an internal JSON API only (no UI users, no Ingress),
+# so the bot limiter and image proxy are off and only general web engines run.
+use_default_settings:
+  engines:
+    keep_only:
+      - google
+      - bing
+      - duckduckgo
+      - brave
+general:
+  instance_name: nanny-ogg-search
+  enable_metrics: false
+server:
+  # Overridden by the SEARXNG_SECRET environment variable.
+  secret_key: "replaced-by-SEARXNG_SECRET"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 10.0
+# google and bing ship disabled in SearXNG's defaults; keep_only alone would
+# leave just duckduckgo and brave, which throttle hardest.
+engines:
+  - name: google
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: brave
+    disabled: false
