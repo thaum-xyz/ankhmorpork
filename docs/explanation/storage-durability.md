@@ -93,9 +93,12 @@ offered; that capability is being replaced instead of traded against durability
   most used class here. Two synchronous replicas, and the Pod is free to schedule
   anywhere. It performs identically to `piraeus-r2` — the same pool, replicas and
   DRBD tuning — and the only cost of the freedom is that a Pod landing where no
-  replica exists runs over the network until LINSTOR replicates the data to it,
-  which `auto-diskful` begins after five minutes. The 32 GiB cap is what keeps
-  that period bounded.
+  replica exists runs diskless, over the network, for as long as it stays there.
+  LINSTOR's `auto-diskful` would move a replica to it, but in LINSTOR 1.35 the
+  replica it then removes is detached live, and DRBD stops counting that node as
+  a quorum tiebreaker until it reconnects. One reboot of a replica holder then
+  suspended I/O on the volumes that had moved (#1547, #1548), so the class no
+  longer sets it.
 - **`piraeus-r2`** for the same data when it must exceed 32 GiB, or when a period
   of degraded I/O after a reschedule is unacceptable. The Pod is pinned to a
   replica holder, so it can never land where the data isn't. Reads are free, at parity with raw LVM on

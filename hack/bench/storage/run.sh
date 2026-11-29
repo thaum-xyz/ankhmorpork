@@ -297,7 +297,7 @@ for target in "${TARGETS[@]}"; do
         kubectl get volumeattachments -o wide 2>/dev/null | grep -- "$PV" \
           > "$TDIR/volumeattachment.txt" 2>&1 || true
         # Which state was measured matters most for the roaming class: a Pod can
-        # attach diskless and run fully remote until auto-diskful converts it.
+        # attach diskless and run fully remote on the node without a replica.
         # Without this the two states are indistinguishable in the results.
         LC=$(kubectl -n platform-storage get pods -l app.kubernetes.io/component=linstor-controller \
                -o name 2>/dev/null | head -1)
