@@ -6,15 +6,15 @@ spec:
   groups:
     - name: hmi.rules
       rules:
-        # Fires on the absence of a fresh good verdict, so a hung page, a dead
-        # probe, a stale file and a panel that is off are all the same alert.
+        # Fires while the panel is scraped but has no fresh good verdict: a hung
+        # page, a dead probe or a stale file. A panel that is off is TargetDown's.
         # 15m gives hmi-probe's own browser restarts and reboot their turn.
         - alert: HmiPanelUnusable
           annotations:
-            description: Nothing has confirmed a working Home Assistant page on the wall panel {{ $labels.node }} for 15 minutes. The panel is off, hung, or its probe stopped reporting; its own restarts and reboot did not bring it back. The heating keeps running; the household cannot use the panel.
+            description: Nothing has confirmed a working Home Assistant page on the wall panel {{ $labels.node }} for 15 minutes. The panel is up, but its page is hung or its probe stopped reporting; its own restarts and reboot did not bring it back. The heating keeps running; the household cannot use the panel.
             summary: The wall panel is not showing Home Assistant
           expr: |
-            up{job="scrapeConfig/lancre/node-exporter", node="hmi"}
+            up{job="scrapeConfig/lancre/node-exporter", node="hmi"} == 1
             unless on (instance) (
               hmi_panel_state{state=~"ok|stopped|scrolls"} == 1
               and on (instance)
