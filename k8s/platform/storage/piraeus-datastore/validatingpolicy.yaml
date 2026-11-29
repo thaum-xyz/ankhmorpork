@@ -37,14 +37,12 @@ spec:
       expression: >-
         quantity(object.spec.?resources.?requests.?storage.orValue("0"))
   validations:
-    # A Pod that moves attaches diskless for the class's 5 minute auto-diskful
-    # delay, then resyncs a replica over the node network. rs-discard-granularity
-    # keeps unallocated blocks off the wire, but requested size is the only proxy
-    # admission has: a full 32Gi is about five more minutes at 1Gb/s.
+    # A Pod on the node without a replica runs diskless, every read over the
+    # node network; the cap keeps large volumes on piraeus-r2, which pins the Pod.
     - expression: >-
         !variables.requested.isGreaterThan(quantity("32Gi"))
       message: >-
         PersistentVolumeClaims on piraeus-r2-roaming are limited to 32Gi, because
-        the volume is resynced across the node network every time its Pod moves
-        to a node without a replica. Use piraeus-r2 for larger volumes; it pins
-        the Pod to a replica instead.
+        a Pod on a node without a replica reads and writes it over the node
+        network. Use piraeus-r2 for larger volumes; it pins the Pod to a replica
+        instead.

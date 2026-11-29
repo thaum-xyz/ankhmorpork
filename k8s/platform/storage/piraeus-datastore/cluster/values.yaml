@@ -43,14 +43,6 @@ linstorCluster:
 
   maxConcurrentEvacuations: 1
 
-  # Controller-wide, but only auto-diskful resources (piraeus-r2-roaming) ever
-  # clean up. A replica detached live stops counting as a quorum tiebreaker until
-  # it reconnects: on 2026-11-12 that suspended I/O on 8 volumes when the next
-  # node rebooted (#1548). Keeping it costs a third copy of a volume that moved.
-  properties:
-    - name: DrbdOptions/auto-diskful-allow-cleanup
-      value: "false"
-
   controller:
     enabled: true
   csiController:
@@ -309,12 +301,9 @@ storageClasses:
       # trades away durability.
       property.linstor.csi.linbit.com/DrbdOptions/Disk/al-extents: "6433"
       property.linstor.csi.linbit.com/DrbdOptions/Net/max-buffers: "8000"
-  # Same two replicas, but Pods are not pinned to them: a Pod may schedule onto
-  # any satellite node and attach diskless, and auto-diskful then converts that
-  # attachment into a local replica, keeping the old one (see `properties`
-  # above), so a volume that has moved holds three. I/O is remote
-  # until the conversion completes, hence the size cap enforced by the
-  # validate-roaming-volume-size policy.
+  # Same two replicas, but Pods are not pinned to them: a Pod on the node without
+  # a replica attaches diskless and stays remote. No auto-diskful: its cleanup
+  # detaches a replica live, which then fails to count for quorum (#1548).
   - name: piraeus-r2-roaming
     reclaimPolicy: Delete
     allowVolumeExpansion: true
@@ -344,7 +333,6 @@ storageClasses:
       linstor.csi.linbit.com/allowRemoteVolumeAccess: |
         - fromSame:
             - feature.node.kubernetes.io/module-signing-enforced
-      property.linstor.csi.linbit.com/DrbdOptions/auto-diskful: "5"
       # DRBD writes activity-log metadata synchronously whenever a write lands in
       # an extent it is not already tracking. The default 1237 extents cover
       # ~4.8GiB, so a random write workload over a larger volume thrashes the AL

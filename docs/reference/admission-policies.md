@@ -259,4 +259,4 @@ Rules enforced:
 
 Rules enforced:
 
-- PersistentVolumeClaims on piraeus-r2-roaming are limited to 32Gi, because the volume is resynced across the node network every time its Pod moves to a node without a replica. Use piraeus-r2 for larger volumes; it pins the Pod to a replica instead.
+- PersistentVolumeClaims on piraeus-r2-roaming are limited to 32Gi, because a Pod on a node without a replica reads and writes it over the node network. Use piraeus-r2 for larger volumes; it pins the Pod to a replica instead.
