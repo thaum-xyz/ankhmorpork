@@ -22,13 +22,16 @@ spec:
       containers:
         - name: tools
           # Source: https://github.com/odi-adrianna/nanny-ogg
-          image: ghcr.io/odi-adrianna/nanny-ogg:2026.48.2
+          image: ghcr.io/odi-adrianna/nanny-ogg:2026.48.3
           env:
             - name: MEALIE_BASE_URL
               value: http://mealie.mealie.svc:9000
             # "today" in the meal plan is the household's day, not UTC's.
             - name: TZ
               value: Europe/Warsaw
+            # Web recipe search; without it only the sites' own search pages are used.
+            - name: SEARXNG_URL
+              value: http://searxng.nanny-ogg.svc:8080
           envFrom:
             - secretRef:
                 name: nanny-ogg-tools-secrets
