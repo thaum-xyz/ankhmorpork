@@ -53,7 +53,7 @@ spec:
                 secretKeyRef:
                   name: postgres-bazarr-user
                   key: password
-          image: ghcr.io/home-operations/bazarr:1.6.2
+          image: ghcr.io/home-operations/bazarr:1.6.3
           imagePullPolicy: IfNotPresent
           name: bazarr
           ports:
