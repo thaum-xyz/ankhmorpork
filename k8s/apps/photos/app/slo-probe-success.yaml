@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: photos-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: photos
 spec:
   # immich exports 565 metric families and not one measures the request path,
   # so the probe is the only availability signal it has.

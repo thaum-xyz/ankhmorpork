@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: pocket-id-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: pocket-id
 spec:
   # SSO, so a failure here is a failure of every OIDC service, and since the
   # ratio objectives on its own metrics are gone it is the only signal it has.

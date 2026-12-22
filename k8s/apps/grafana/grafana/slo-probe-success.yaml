@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: grafana-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: grafana
 spec:
   # /api/health reports database status, so this fails when Grafana's DB is
   # unreachable and not only when the process dies.

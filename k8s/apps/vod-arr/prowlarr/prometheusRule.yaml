@@ -17,7 +17,8 @@ spec:
               Exportarr responsible for data collection from prowlarr is down. Check configuration and logs.
             summary: Exportarr is down
           expr: up{job="prowlarr"} == 0
-          for: 5m
+          # A rollout holds the pod in PodInitializing for ~10m (2026-12-21).
+          for: 15m
           labels:
             severity: critical
     - name: prowlarr

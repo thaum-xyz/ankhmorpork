@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: changedetection-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: changedetection
 spec:
   # Probes through the oauth2-proxy as well as DNS, TLS and the ingress. Kept
   # beside the Ingress and the proxy that carry the probe configuration, since

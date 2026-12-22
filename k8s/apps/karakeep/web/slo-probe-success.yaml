@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: karakeep-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: karakeep
 spec:
   # target from the 7d window 2026-09-09..09-16 (#1379): 99.91568% achieved,
   # 17 failed samples in 3 bursts, worst 6m30s, 8.4% of a 99% budget.

@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: mealie-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: mealie
 spec:
   # target from the 7d window 2026-09-03..09-10 (#1379): 99.91560% achieved, 17
   # failed samples in 4 bursts, worst 7m00s, 8.4% of a 99% budget. 99.9 was
