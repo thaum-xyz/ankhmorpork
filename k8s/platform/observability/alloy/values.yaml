@@ -9,15 +9,26 @@ controller:
   # Everywhere, regardless of labels or taints.
   tolerations:
     - operator: Exists
+  volumes:
+    extra:
+      - name: storage
+        hostPath:
+          path: /var/lib/alloy
+          type: DirectoryOrCreate
 
 alloy:
   resources:
     requests:
       cpu: 70m
       memory: 432Mi
+  # On the host so loki.source.file positions survive a pod restart.
+  storagePath: /var/lib/alloy
   # /var/log/pods
   mounts:
     varlog: true
+    extra:
+      - name: storage
+        mountPath: /var/lib/alloy
   extraPorts:
     - name: syslog-udp
       port: 1514
@@ -88,10 +99,10 @@ alloy:
       loki.source.file "pod_logs" {
         targets    = local.file_match.pod_logs.targets
         forward_to = [loki.process.pod_logs.receiver]
-        // Start at the end on first sight of a file. Otherwise every existing
-        // pod log is replayed, and anything past Loki's 7 day
-        // reject_old_samples_max_age is dropped anyway.
-        tail_from_end = true
+        // New files are read from the start: they are found up to a sync later,
+        // and a short Job's output fits in that gap. Known files resume from the
+        // persisted positions; a change to pod_logs labels re-keys them all.
+        tail_from_end = false
       }
 
       loki.process "pod_logs" {
