@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/component: sync
     app.kubernetes.io/name: recyclarr
     app.kubernetes.io/part-of: recyclarr
-    app.kubernetes.io/version: 8.7.1
+    app.kubernetes.io/version: 9.2.0
   name: recyclarr
 spec:
   concurrencyPolicy: Forbid
@@ -23,7 +23,10 @@ spec:
             app.kubernetes.io/part-of: recyclarr
         spec:
           containers:
+            # v9's entrypoint runs the server by default and exits 1 on a bare
+            # `sync`; the executable has to be named.
             - args:
+                - recyclarr
                 - sync
               env:
                 - name: TZ
