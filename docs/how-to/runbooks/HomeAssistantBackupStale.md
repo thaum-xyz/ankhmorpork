@@ -47,10 +47,22 @@ so older good backups are still there.
     showmount -e 192.168.40.10 | grep hasszmc
     ```
 
+5. If the export is listed but the host log (Settings → System → Logs → Host)
+   shows `mount.nfs: access denied by server`, check the mount's remote share
+   path. The UNAS serves shares as `/var/nfs/shared/<share>`, not
+   `/<share>` or the `/volume/…` path `showmount` prints.
+
+    | Field | Value |
+    | --- | --- |
+    | Server | `192.168.40.10` |
+    | Protocol | NFS |
+    | Remote share path | `/var/nfs/shared/hasszmc` |
+
 ## Mitigation
 
 | Cause | Fix |
 | --- | --- |
 | No automatic backup ran | Fix the schedule or the error in the log, then Settings → System → Backups → Back up now → Automatic backup. |
 | The upload to the UNAS failed | Bring the UNAS or the export back, reconnect the mount in Settings → System → Storage → Network storage, then Back up now → Automatic backup. |
+| The UNAS mount is denied | Set the remote share path to `/var/nfs/shared/hasszmc` in Settings → System → Storage → Network storage, then Back up now → Automatic backup. |
 | The card is full | Lower the number of copies kept in the automatic backup settings, then Back up now → Automatic backup. |
