@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app.kubernetes.io/component: downloader
+    app.kubernetes.io/name: qbittorrent
+    app.kubernetes.io/part-of: qbittorrent
+    app.kubernetes.io/version: 5.2.3
+  name: qbittorrent
+spec:
+  groups:
+    - name: qbittorrent
+      rules:
+        - alert: qbittorrentNoPeers
+          annotations:
+            description: |
+              qBittorrent in namespace {{ $labels.namespace }} has had no DHT nodes for over 6 hours, so new torrents stay at "downloading metadata". Cleanuparr removes them and blocklists their releases in sonarr and radarr.
+            runbook_url: https://docs.thaum.xyz/how-to/runbooks/qbittorrentNoPeers/
+            summary: qBittorrent cannot find any peers
+          # Spells of an hour or two clear on their own.
+          expr: qbittorrent_dht_nodes{job="qbittorrent"} == 0
+          for: 6h
+          labels:
+            severity: warning

@@ -153,6 +153,9 @@ spec:
               Session\TempPath=/downloads/incomplete
               Session\TempPathEnabled=true
               Session\Port=6881
+              # Unbound, it also sends from the pod IP, which gluetun drops.
+              Session\Interface=tun0
+              Session\InterfaceName=tun0
               Session\GlobalMaxRatio=2
               Session\GlobalMaxSeedingMinutes=10080
               # Stop, not Remove: qBittorrent's ratio counter has no idea whether
