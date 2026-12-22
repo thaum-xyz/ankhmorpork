@@ -16,5 +16,6 @@ resources:
   - seerrdb/
   - flaresolverr/
   - cleanuparr/
+  - boxarr/
   - recyclarr/
   - backup/

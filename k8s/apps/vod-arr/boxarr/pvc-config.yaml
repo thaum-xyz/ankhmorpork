@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: boxarr-config
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  # unifi-nas and no k8up.io/backup annotation: local.yaml, auth.json and the
+  # weekly chart JSON, each replaced by rename, no database. See "Config
+  # volumes" in ../README.md.
+  storageClassName: unifi-nas

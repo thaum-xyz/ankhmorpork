@@ -38,6 +38,6 @@ keeps a README next to its manifests, the app name links to it.
 | `unifi` | `unifi` | `unifi` | — |
 | `ups` | `ups` | `ups` | — |
 | `valheim` | `valheim` | `valheim` | — |
-| [`vod-arr`](https://github.com/thaum-xyz/ankhmorpork/blob/master/k8s/apps/vod-arr/README.md) | `vod-arr` | `vod-arr` | `bazarr.ankhmorpork.thaum.xyz` (private)<br>`cleanuparr.ankhmorpork.thaum.xyz` (private)<br>`downloader.ankhmorpork.thaum.xyz` (private)<br>`prowlarr.ankhmorpork.thaum.xyz` (private)<br>`radarr.ankhmorpork.thaum.xyz` (private)<br>`seek.krupa.net.pl` (cloudflare)<br>`seek.krupa.net.pl` (public)<br>`sonarr.ankhmorpork.thaum.xyz` (private) |
+| [`vod-arr`](https://github.com/thaum-xyz/ankhmorpork/blob/master/k8s/apps/vod-arr/README.md) | `vod-arr` | `vod-arr` | `bazarr.ankhmorpork.thaum.xyz` (private)<br>`boxarr.ankhmorpork.thaum.xyz` (private)<br>`cleanuparr.ankhmorpork.thaum.xyz` (private)<br>`downloader.ankhmorpork.thaum.xyz` (private)<br>`prowlarr.ankhmorpork.thaum.xyz` (private)<br>`radarr.ankhmorpork.thaum.xyz` (private)<br>`seek.krupa.net.pl` (cloudflare)<br>`seek.krupa.net.pl` (public)<br>`sonarr.ankhmorpork.thaum.xyz` (private) |
 
 24 applications.

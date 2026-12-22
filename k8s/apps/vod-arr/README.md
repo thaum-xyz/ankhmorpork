@@ -14,6 +14,7 @@ here or reproducible from a blank config.
 | seerr         | requests, backed by Plex            | `seek.krupa.net.pl`     |
 | flaresolverr  | Cloudflare solver for prowlarr      | cluster-internal only   |
 | recyclarr     | nightly TRaSH profile sync (CronJob)| —                       |
+| boxarr        | weekly box office chart into radarr | `boxarr`                |
 
 All hosts are `<name>.ankhmorpork.thaum.xyz` on the `private` ingress class,
 except seerr: it is `seek.krupa.net.pl` on `public` plus a `cloudflare` twin, so
@@ -118,6 +119,7 @@ every database is in CNPG:
 | `seerr-config`       | `unifi-nas`          | `settings.json`, no database                          |
 | prowlarr             | none                 | nothing that outlives the Pod — see its StatefulSet   |
 | `recyclarr-config`   | `unifi-nas`          | a mounted `config.yaml`                               |
+| `boxarr-config`      | `unifi-nas`          | `local.yaml`, `auth.json`, weekly JSON, no database   |
 
 Two things decide it. **SQLite keeps a volume on Piraeus**: this class mounts
 `nfsvers=3,nolock`, and unhonoured advisory locks are how SQLite corrupts.
@@ -155,6 +157,7 @@ convenience for each app's own log viewer, so each log directory is an
 | sonarr / radarr / prowlarr | `/config/logs` |
 | bazarr                     | `/config/log`  |
 | cleanuparr                 | `/config/logs` |
+| boxarr                     | `/config/logs` |
 
 qBittorrent needs no volume: the image symlinks `qbittorrent.log` to
 `/proc/self/fd/1`, which is the same idea one layer down.
@@ -202,6 +205,7 @@ names the callers send:
 | prowlarr, to sync indexers into sonarr/radarr | `http://sonarr:8989`, `http://radarr:7878` |
 | sonarr and radarr, searching through prowlarr | `http://prowlarr:9696/<id>/`               |
 | bazarr, seerr, recyclarr, cleanuparr          | `http://sonarr:8989`, `http://radarr:7878` |
+| boxarr                                        | `http://radarr:7878`                       |
 | exportarr sidecar                             | `http://localhost:<port>`                  |
 | kubelet probes                                | `tcpSocket`, so no `Host` at all           |
 

@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/name: boxarr
+    app.kubernetes.io/part-of: boxarr
+    app.kubernetes.io/version: 2.4.1
+  name: boxarr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: server
+      app.kubernetes.io/name: boxarr
+      app.kubernetes.io/part-of: boxarr
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: boxarr
+      labels:
+        app.kubernetes.io/component: server
+        app.kubernetes.io/name: boxarr
+        app.kubernetes.io/part-of: boxarr
+        app.kubernetes.io/version: 2.4.1
+    spec:
+      containers:
+        - env:
+            # Also the scheduler's timezone, which otherwise is America/New_York.
+            - name: TZ
+              value: Europe/Berlin
+            # Environment outranks local.yaml, so the setup page shows the
+            # Radarr connection as already made and cannot overwrite it.
+            - name: RADARR_URL
+              value: http://radarr:7878
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: radarr-api-key
+                  key: apiKey
+          image: ghcr.io/iongpt/boxarr:2.4.1
+          imagePullPolicy: IfNotPresent
+          name: boxarr
+          ports:
+            - containerPort: 8888
+              name: http
+          readinessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 5
+            tcpSocket:
+              port: http
+            timeoutSeconds: 10
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /config/logs
+              name: logs
+      restartPolicy: Always
+      # The image names no USER and would run as root; it writes only to /config.
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      volumes:
+        # Same lines as stdout. boxarr.log and error.log rotate at 10M with 5
+        # and 3 backups, so 100M at most.
+        - name: logs
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: config
+          persistentVolumeClaim:
+            claimName: boxarr-config

@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-dns01
+    item.homer.rajsingh.info/name: "Boxarr"
+    item.homer.rajsingh.info/subtitle: "Box office charts into Radarr"
+    item.homer.rajsingh.info/logo: "https://raw.githubusercontent.com/iongpt/boxarr/main/src/web/static/boxar-logo.png"
+    item.homer.rajsingh.info/tag: "local"
+    item.homer.rajsingh.info/tagstyle: "is-success"
+    item.homer.rajsingh.info/order: "10"
+    service.homer.rajsingh.info/name: "Multimedia"
+    service.homer.rajsingh.info/icon: "fa fa-tv"
+    service.homer.rajsingh.info/order: "20"
+  labels:
+    homer.rajsingh.info/enabled: "true"
+  name: boxarr
+spec:
+  ingressClassName: private
+  rules:
+    - host: boxarr.ankhmorpork.thaum.xyz
+      http:
+        paths:
+          - backend:
+              service:
+                name: boxarr
+                port:
+                  number: 8888
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - boxarr.ankhmorpork.thaum.xyz
+      secretName: boxarr-ankhmorpork-thaum-xyz-tls
