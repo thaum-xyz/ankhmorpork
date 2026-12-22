@@ -71,6 +71,8 @@ behind it, and warns about a runbook no alert links to.
   — lancre's Home Assistant runs but writes no history to its Postgres
 - [KuredRebootRequired](runbooks/KuredRebootRequired.md) — a node has wanted a
   reboot for over a week and kured has not managed one
+- [qbittorrentNoPeers](runbooks/qbittorrentNoPeers.md) — qBittorrent finds no peers,
+  so nothing downloads and good releases get blocklisted
 - [UnifiWANDown](runbooks/UnifiWANDown.md) — the site's internet uplink is down, so
   nothing reaches the cluster from outside and nothing leaves it
 

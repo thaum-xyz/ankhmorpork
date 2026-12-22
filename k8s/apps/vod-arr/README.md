@@ -51,8 +51,11 @@ qBittorrent therefore has no route to the internet except through the tunnel,
 and none at all while the tunnel is down. The guarantee is a property of the
 netns, not of the client behaving itself.
 
-Two details that are easy to get wrong and are deliberate here:
+Three details that are easy to get wrong and are deliberate here:
 
+- qBittorrent is bound to `tun0`. Unbound, it also sends from the pod address,
+  which the firewall drops, and it can end up with no peers. The seed config sets
+  this on first run only; an existing claim needs it set in the WebUI.
 - `FIREWALL_INPUT_PORTS` is **unset**. It opens the listener on the tunnel
   interface as well, which would publish the WebUI to the VPN network.
 - `dnsPolicy: None` with nameserver `127.0.0.1` points both containers at

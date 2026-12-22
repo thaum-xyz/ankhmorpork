@@ -62,6 +62,7 @@ nav = [
       { "HomeAssistantEnergySensorUnavailable" = "how-to/runbooks/HomeAssistantEnergySensorUnavailable.md" },
       { "HomeAssistantRecorderDisconnected" = "how-to/runbooks/HomeAssistantRecorderDisconnected.md" },
       { "KuredRebootRequired" = "how-to/runbooks/KuredRebootRequired.md" },
+      { "qbittorrentNoPeers" = "how-to/runbooks/qbittorrentNoPeers.md" },
       { "UnifiWANDown" = "how-to/runbooks/UnifiWANDown.md" },
     ] },
   ] },

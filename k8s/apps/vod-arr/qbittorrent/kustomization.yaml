@@ -4,6 +4,7 @@ resources:
   - config.yaml
   - deployment.yaml
   - ingress.yaml
+  - prometheusRule.yaml
   - pvc-config.yaml
   - service.yaml
   - serviceMonitor.yaml
