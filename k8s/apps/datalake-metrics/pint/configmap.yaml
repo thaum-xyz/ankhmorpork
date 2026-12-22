@@ -113,9 +113,12 @@ data:
     # doing exactly that -- scoping the visible name surfaced
     # KubePersistentVolumeInodesFillingUp on the next run. KubePersistentVolumeErrors
     # does not use the clause and stays checked.
+    #
+    # code_verb:apiserver_request_total:increase1h selects code=~"3.." in one of
+    # its four rules; 304s are rare, so an apiserver restart removes it for days.
     rule {
       match {
-        name = "CertManagerHittingRateLimits|KubeNodeUnreachable|KubePersistentVolume.*FillingUp|KubeStateMetricsWatchErrors|MultipleContainersOOMKilled|TaskFailureRatioTooHigh"
+        name = "CertManagerHittingRateLimits|KubeNodeUnreachable|KubePersistentVolume.*FillingUp|KubeStateMetricsWatchErrors|MultipleContainersOOMKilled|TaskFailureRatioTooHigh|code_verb:apiserver_request_total:increase1h"
       }
       disable = ["promql/series"]
     }
