@@ -145,7 +145,7 @@ cordon broke is sent.
 
 Probe burn alerts are not on that list. An app with one replica is unreachable
 from eviction until its replacement is ready on another node, and the fastest
-burn tier fires after about two minutes of that. With its image already on the
+burn tier fires after about six minutes of that. With its image already on the
 new node that took 30 seconds to two minutes when `beelink01` was drained on
 2026-11-12. The first reschedule after a version bump is longer: the new image
 is only on the node the app ran on, which the drain has just taken away, so it

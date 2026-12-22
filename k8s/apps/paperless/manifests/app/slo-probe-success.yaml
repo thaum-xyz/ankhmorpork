@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: paperless-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: paperless
   # This kustomization sets no global namespace -- every manifest under it
   # declares its own, as ingress.yaml does.
   namespace: paperless

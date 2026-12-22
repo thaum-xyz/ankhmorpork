@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: nanny-ogg-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: nanny-ogg
 spec:
   # Same shape and target as mended-drum, which runs the same Open WebUI image:
   # there is no history for this host yet. Revisit once a 7d window exists.

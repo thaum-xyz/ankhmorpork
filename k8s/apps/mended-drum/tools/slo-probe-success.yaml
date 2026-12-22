@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: mended-drum-tools-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: mended-drum
 spec:
   # target from the 7d window 2026-09-09..09-16 (#1379): 99.90576% achieved, 19
   # failed samples in 4 bursts, worst 7m00s, 9.4% of a 99% budget.

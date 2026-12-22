@@ -2,6 +2,9 @@ apiVersion: pyrra.dev/v1alpha1
 kind: ServiceLevelObjective
 metadata:
   name: plex-probe-success
+  labels:
+    # Pyrra strips the prefix and puts `namespace` on the alerts.
+    pyrra.dev/namespace: plex
 spec:
   # target from the 7d window 2026-09-03..09-10 (#1379): 99.97020% achieved, 6
   # failed samples in 2 bursts, worst 2m30s, 3.0% of a 99% budget.

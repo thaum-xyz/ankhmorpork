@@ -35,6 +35,12 @@ spec:
         name: alertmanager-main
         namespace: datalake-alerts
         port: web
+        # Endpoints SD also lists not-ready Pods; a replacement still pulling
+        # its image counted as notification errors (2026-12-21).
+        relabelings:
+          - action: keep
+            sourceLabels: [__meta_kubernetes_endpoint_ready]
+            regex: "true"
   # A ServiceMonitor may not read a file off this pod. Without this, whoever
   # can write one -- every namespace's reconciler can, in its own namespace --
   # could set bearerTokenFile to the ServiceAccount token path, point the
