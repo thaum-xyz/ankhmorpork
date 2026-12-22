@@ -68,6 +68,9 @@ spec:
               name: config
             - mountPath: /config/logs
               name: logs
+      # A Service named boxarr makes kubelet inject BOXARR_PORT=tcp://<ip>:8888,
+      # which boxarr reads as its listen port and exits on.
+      enableServiceLinks: false
       restartPolicy: Always
       # The image names no USER and would run as root; it writes only to /config.
       securityContext:
