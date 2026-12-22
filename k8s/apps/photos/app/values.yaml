@@ -150,7 +150,7 @@ machine-learning:
   persistence:
     cache:
       enabled: true
-      size: 3Gi
+      size: 6Gi
       type: persistentVolumeClaim
       # RWX was never required -- one replica, one mounter -- and Piraeus offers
       # none. Recreate above keeps two Pods from ever holding it at once.
