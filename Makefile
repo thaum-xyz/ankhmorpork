@@ -25,6 +25,10 @@ validate-configmaps:  ## Check no two Kustomizations render the same ConfigMap
 validate-platform-namespaces:  ## Check platform components render into their domain namespace
 	python3 hack/validate-platform-namespaces.py
 
+.PHONY: luggage-test
+luggage-test:  ## Unit-test the luggage pre-pull renderer
+	python3 hack/luggage_render_test.py
+
 .PHONY: lint-shell
 lint-shell:  ## Run shellcheck over every tracked shell script
 	git ls-files '*.sh' | xargs shellcheck

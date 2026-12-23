@@ -1,0 +1,17 @@
+# Render-only stand-ins for flate (hack/luggage-render.py). Never applied.
+# Charts that `fail` on an unreadable valuesFrom Secret need a placeholder.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pg-connection
+  namespace: pocket-id
+stringData:
+  connectionString: postgres://render:render@render/render
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: encryption-key
+  namespace: pocket-id
+stringData:
+  encryptionKey: render-only-placeholder-0123456789abcdef
