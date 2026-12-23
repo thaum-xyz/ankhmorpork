@@ -58,6 +58,8 @@ affinity:
 
 metrics:
   prometheus:
+    # Skips the chart's monitoring.coreos.com/v1 check, which fails offline renders.
+    disableAPICheck: true
     service:
       enabled: true
     serviceMonitor:

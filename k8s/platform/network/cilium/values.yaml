@@ -130,6 +130,8 @@ prometheus:
   enabled: true
   serviceMonitor:
     enabled: true
+    # Skips the chart's monitoring.coreos.com/v1 check, which fails offline renders; gates all cilium ServiceMonitors.
+    trustCRDsExist: true
 
 hubble:
   metrics:
