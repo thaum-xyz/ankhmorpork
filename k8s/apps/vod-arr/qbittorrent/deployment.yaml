@@ -73,7 +73,7 @@ spec:
         - env:
             - name: TZ
               value: Europe/Berlin
-          image: ghcr.io/home-operations/qbittorrent:5.3.1
+          image: ghcr.io/home-operations/qbittorrent:5.3.2
           imagePullPolicy: IfNotPresent
           name: qbittorrent
           ports:
