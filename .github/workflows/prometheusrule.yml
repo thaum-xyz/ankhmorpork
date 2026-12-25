@@ -9,8 +9,8 @@ on:
     branches: [master]
 
 env:
-  golang-version: 1.27.4
-  yq-version: v4.54.3
+  golang-version: 1.27.5
+  yq-version: v4.55.1
 
 jobs:
   verify:
