@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum.config/md5: "9"
+        checksum.config/md5: "10"
         kubectl.kubernetes.io/default-container: paperless
       labels:
         app.kubernetes.io/component: webservice

@@ -10,7 +10,7 @@ data:
   PAPERLESS_BIND_ADDR: "0.0.0.0"
   # watchfiles replaced the old polling settings in 3.x. Kept explicit because
   # the consume dir is NFS, where inotify is unreliable.
-  PAPERLESS_CONSUMER_POLLING_INTERVAL: "60"
+  PAPERLESS_CONSUMER_POLLING_INTERVAL: "10"
   PAPERLESS_CONSUMER_STABILITY_DELAY: "30"
   PAPERLESS_CORS_ALLOWED_HOSTS: http://paperless-headless.paperless.svc,http://paperless.paperless.svc,https://papers.krupa.net.pl,https://paperless.motmot-prometheus.ts.net
   PAPERLESS_DB_READ_CACHE_ENABLED: "false" # using pgBouncer, so no need for read cache
