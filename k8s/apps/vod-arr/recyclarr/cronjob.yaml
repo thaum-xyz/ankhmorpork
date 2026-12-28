@@ -54,7 +54,7 @@ spec:
                       key: apiKey
                       name: radarr-api-key
                       optional: true
-              image: ghcr.io/recyclarr/recyclarr:9.2.0
+              image: ghcr.io/recyclarr/recyclarr:9.3.0
               name: recyclarr
               resources:
                 limits:
