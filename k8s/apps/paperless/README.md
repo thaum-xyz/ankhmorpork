@@ -84,7 +84,7 @@ PAPERLESS_ENABLE_COMPRESSION="0"
 
 The scanner writes to `paperless/` in the `scans` share on UNAS-Banacha (`192.168.110.3`).
 `groat` (`manifests/groat/`), a single-replica Deployment, runs `rclone move`
-every 30 seconds into the `consume` PV, skipping files younger than 1 minute. It
+every 30 seconds into the `consume` PV, skipping files younger than 30 seconds. It
 needs the banacha route from [`metal/banacha-stopgap.md`](../../../metal/banacha-stopgap.md)
 or site-to-site; while the link is down scans wait on UNAS-Banacha and the pod
 restarts with backoff (`KubePodCrashLooping` if it lasts).

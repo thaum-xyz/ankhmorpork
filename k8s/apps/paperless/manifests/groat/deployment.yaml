@@ -37,7 +37,7 @@ spec:
             - |
               set -f
               export RCLONE_CONFIG_BANACHA_PASS="$(rclone obscure "$SMB_PASS")"
-              F="--max-depth 1 --exclude .* --min-age 1m"
+              F="--max-depth 1 --exclude .* --min-age 30s"
               trap 'stop=1' TERM INT
               stop=0
               while [ "$stop" = 0 ]; do
