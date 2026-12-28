@@ -26,7 +26,7 @@ serviceMonitor:
 cloudflared:
   image:
     repository: ghcr.io/strrl/cloudflared
-    tag: "2026.7.3-host-metrics.1"
+    tag: "2026.12.2-host-metrics.1"
   resources:
     requests:
       cpu: 20m
