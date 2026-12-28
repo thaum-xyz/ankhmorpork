@@ -14,7 +14,7 @@ rm -rf tmp/rules
 mkdir -p tmp/rules
 
 while IFS= read -r f; do
-	yq ea 'select(.kind == "PrometheusRule") | .kind' "$f" 2>/dev/null | grep -q . || continue
+	[[ -n "$(yq ea 'select(.kind == "PrometheusRule") | .kind' "$f" 2>/dev/null)" ]] || continue
 	tmpfile="$(echo "$f" | sed 's/\//-/g')"
 	yq ea 'select(.kind == "PrometheusRule") | .spec' "$f" > "tmp/rules/$tmpfile"
 	echo "Unpacked $f to tmp/rules/$tmpfile"
