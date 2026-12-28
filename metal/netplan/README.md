@@ -92,38 +92,49 @@ on beelink02 must get its SYN-ACK from the UDM's MAC and complete.
 
 ## beelinks: local subnets ahead of Tailscale's table 52
 
-Two `routing-policy` rules on `bond0`, on beelink01 and beelink02. On both
-nodes they sit inline in `/etc/netplan/50-cloud-init.yaml` (edited 2026-09-27,
-read back 2026-11-16); there is no separate drop-in.
+One `routing-policy` rule on `bond0` per advertised subnet, on beelink01 and
+beelink02. On both nodes they sit inline in `/etc/netplan/50-cloud-init.yaml`;
+there is no separate drop-in.
 `beelinks-61-tailscale-local-subnets.yaml` holds the same rules as a drop-in for
 a rebuilt node. They must be in place **before** `--accept-routes` is turned on.
-Both are set by hand; `30_tailscale.yml` does not touch either, and Ansible is
-on its way out.
+Both are set by hand; `30_tailscale.yml` owns only the advertised subnets, and
+Ansible is on its way out.
 
 `--accept-routes` is there so that replies to another site's LAN go back over
 the tunnel. Banacha's `192.168.110.0/24` reaches the UNAS through HA's subnet
 router; this is a stopgap until UniFi site-to-site replaces it.
 
-Both beelinks advertise `192.168.40.0/24` and `192.168.50.0/24`; only one holds
-the primary route. With `--accept-routes`, the other one installs its partner's
-copy into table 52, and `5270: from all lookup 52` sits ahead of
+Both beelinks advertise the subnets in `tailscale_advertise_routes`
+(`group_vars/tailscale_subnet_router.yml`); only one holds the primary route.
+Before 2026-12-28 only beelink01 did, so there was no failover. With
+`--accept-routes`, the other one installs its partner's copy into table 52, and
+`5270: from all lookup 52` sits ahead of
 `32766: from all lookup main`. Tested on beelink02 (standby) on 2026-09-27:
 table 52 held both subnets within 5 s, so the node sent its own LAN and the NAS
 (`192.168.40.10`) through the tunnel until rolled back with
 `tailscale set --accept-routes=false`. The primary can move, so both nodes need
 the fix.
 
-The two rules at priority 5260 send these subnets to the main table first.
+The rules at priority 5260 send these subnets to the main table first.
 Routes from other sites (e.g. Banacha's `192.168.110.0/24`) still come from
 table 52. They are netplan `routing-policy` rather than `ip rule add`, because
 systemd-networkd deletes rules it does not own when it reconfigures a link.
 
-The subnets must match `tailscale_advertise_routes` in
-`group_vars/tailscale_subnet_router.yml`.
+`192.168.1.0/24` is there for the UNAS's second NIC (`192.168.1.48`), which
+sources its traffic to Banacha. Banacha's router drops a source that the sending
+beelink does not hold as primary, so the UDM's static route must point at the
+primary.
+
+To add a subnet: rule live on **both** nodes first, then
+`tailscale_advertise_routes` and `30_tailscale.yml`. Both nodes' LAN routes were
+approved automatically on 2026-12-28; if one is missing from `.Self.AllowedIPs`
+in `tailscale status --json`, approve it in the Tailscale admin console.
 
 ### Applying
 
-On a node whose `50-cloud-init.yaml` lacks the rules:
+On a node that already has the rules inline, add the new one to
+`50-cloud-init.yaml` and run only the last two commands. On a rebuilt node
+without them:
 
 ```bash
 sudo install -m 0600 beelinks-61-tailscale-local-subnets.yaml /etc/netplan/61-tailscale-local-subnets.yaml
@@ -135,7 +146,7 @@ sudo systemd-run --on-active=3 --unit=netplan-tailscale-rules-apply /usr/sbin/ne
 `netplan apply` can reconfigure `bond0` for a moment. On beelink01 that is a
 control-plane node, so apply there when a short API/etcd blip is acceptable.
 
-Only once `ip rule show | grep 5260` lists both rules:
+Only once `ip rule show | grep 5260` lists every subnet:
 
 ```bash
 sudo tailscale set --accept-routes
@@ -147,7 +158,8 @@ beelink02 (worker) first, then beelink01. Undo with
 ### Checking
 
 ```bash
-ip rule show | grep 5260                 # two "to 192.168.x.0/24 lookup main" rules
+ip rule show | grep 5260                 # one "to 192.168.x.0/24 lookup main" rule per subnet
+ip route get 192.168.1.48                # dev bond0, not tailscale0
 ip route get 192.168.40.10               # dev bond0, not tailscale0
 ip route get 192.168.110.10              # dev tailscale0, once --accept-routes is on
 tailscale debug prefs | jq .RouteAll     # true
@@ -156,7 +168,7 @@ tailscale debug prefs | jq .RouteAll     # true
 ### Removing
 
 When UniFi site-to-site takes over: `sudo tailscale set --accept-routes=false`
-on both, then remove the two priority-5260 rules from
+on both, then remove the priority-5260 rules from
 `/etc/netplan/50-cloud-init.yaml` (or delete the `61-` drop-in where one was
 installed) and `netplan apply`, in that order.
 

@@ -1,5 +1,8 @@
 ---
 # VLAN50 carries the nodes and the cilium LoadBalancer pool; VLAN40 is the NAS.
+# VLAN1 is the NAS's second NIC, the source address of its traffic to Banacha.
+# A new subnet needs its netplan rule live on both nodes first (netplan/README.md).
 tailscale_advertise_routes:
+  - 192.168.1.0/24
   - 192.168.40.0/24
   - 192.168.50.0/24

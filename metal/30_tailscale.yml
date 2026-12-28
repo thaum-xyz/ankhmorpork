@@ -12,15 +12,17 @@
     changed_when: false
     check_mode: false
 
-  - name: Advertise LAN subnets, keeping the exit node offer
-    # The exit node is stored inside AdvertiseRoutes as 0.0.0.0/0 + ::/0, and
-    # --advertise-routes replaces that whole set. Both flags go together or the
-    # exit node silently disappears.
+  - name: Advertise LAN subnets, keeping exit node and app-connector routes
+    # --advertise-routes replaces all of AdvertiseRoutes, which also holds the
+    # exit node and learned app-connector /32s. Only 192.168.x.x subnets are ours.
     command: >-
       tailscale set --advertise-exit-node
-      --advertise-routes={{ tailscale_advertise_routes | join(',') }}
+      --advertise-routes={{ (other_routes + tailscale_advertise_routes) | join(',') }}
     vars:
+      current_routes: >-
+        {{ (tailscale_prefs.stdout | from_json).AdvertiseRoutes | default([], true) }}
       current_subnets: >-
-        {{ (tailscale_prefs.stdout | from_json).AdvertiseRoutes
-           | default([], true) | difference(['0.0.0.0/0', '::/0']) }}
+        {{ current_routes | select('match', '192\.168\.') | reject('search', '/32$') | list }}
+      other_routes: >-
+        {{ current_routes | difference(current_subnets + ['0.0.0.0/0', '::/0']) }}
     when: current_subnets | sort != tailscale_advertise_routes | sort
