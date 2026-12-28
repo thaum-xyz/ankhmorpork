@@ -1,0 +1,92 @@
+# Moves scans from UNAS-Banacha's `scans` share into paperless' consume dir.
+# The scanner writes on its own LAN; this pulls across the site link and
+# deletes the source only after a verified copy, so nothing piles up there.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: groat
+    app.kubernetes.io/name: paperless
+  name: groat
+  namespace: paperless
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: groat
+      app.kubernetes.io/name: paperless
+  # Two movers could copy the same file twice; paperless rejects the duplicate.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: groat
+        app.kubernetes.io/name: paperless
+    spec:
+      containers:
+        - name: rclone
+          image: rclone/rclone:1.76.1
+          command:
+            - sh
+            - -c
+            # rclone wants the SMB password obscured; Doppler keeps it plain.
+            # --min-age skips a scan the scanner is still writing. Listing first
+            # keeps idle polls silent. Any error exits, so a lasting outage
+            # shows as KubePodCrashLooping. TERM waits for a running move.
+            - |
+              set -f
+              export RCLONE_CONFIG_BANACHA_PASS="$(rclone obscure "$SMB_PASS")"
+              F="--max-depth 1 --exclude .* --min-age 1m"
+              trap 'stop=1' TERM INT
+              stop=0
+              while [ "$stop" = 0 ]; do
+                files=$(rclone lsf --files-only banacha:scans $F) || exit 1
+                [ -z "$files" ] || rclone move banacha:scans /consume $F \
+                  --log-level INFO --stats 0 --stats-log-level DEBUG || exit 1
+                sleep 30 & wait $!
+              done
+          env:
+            # Empty: remotes come from env only, and no "config not found" notice.
+            - name: RCLONE_CONFIG
+              value: ""
+            - name: RCLONE_CONTIMEOUT
+              value: 30s
+            - name: RCLONE_TIMEOUT
+              value: 2m
+            - name: RCLONE_CONFIG_BANACHA_TYPE
+              value: smb
+            - name: RCLONE_CONFIG_BANACHA_HOST
+              value: 192.168.110.3
+            - name: RCLONE_CONFIG_BANACHA_USER
+              valueFrom:
+                secretKeyRef:
+                  name: groat
+                  key: SMB_USER
+            - name: SMB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: groat
+                  key: SMB_PASS
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            # uid 1000 owns the consume dir on the NAS; paperless runs as it too.
+            runAsUser: 1000
+            runAsGroup: 1000
+          volumeMounts:
+            - mountPath: /consume
+              name: consume
+      terminationGracePeriodSeconds: 120
+      volumes:
+        - name: consume
+          persistentVolumeClaim:
+            claimName: consume

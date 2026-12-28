@@ -21,6 +21,9 @@ VLAN50 is up. Equal-distance ECMP would black-hole about half the flows. `192.16
 kube-vip's control-plane VIP and never lands on beelink02. Automatic failover would
 need a keepalived VIP shared by the two beelinks (not built).
 
+paperless' `groat` Deployment pulls scans from `192.168.110.3` over this path;
+site-to-site must route pod traffic there before the stopgap goes.
+
 A UniFi Drive remote backup is opened by the source NAS (SMB to the
 destination). A banacha → ankhmorpork job must target `192.168.40.10`, which the
 UCG Max already routes; `192.168.1.48` has no route there.
