@@ -8,6 +8,9 @@ network:
   bonds:
     bond0:
       routing-policy:
+        - to: 192.168.1.0/24
+          table: 254
+          priority: 5260
         - to: 192.168.40.0/24
           table: 254
           priority: 5260
