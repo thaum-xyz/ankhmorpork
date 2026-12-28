@@ -1,0 +1,14 @@
+# Stopgap until UniFi site-to-site: see ../banacha-stopgap.md
+[Unit]
+Description=Masquerade LAN traffic to banacha (192.168.110.0/24) behind this node's Tailscale IP
+After=tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -t nat -C POSTROUTING -o tailscale0 -d 192.168.110.0/24 ! -s 100.64.0.0/10 -m comment --comment banacha-stopgap -j MASQUERADE 2>/dev/null || iptables -t nat -I POSTROUTING -o tailscale0 -d 192.168.110.0/24 ! -s 100.64.0.0/10 -m comment --comment banacha-stopgap -j MASQUERADE'
+ExecStop=/usr/sbin/iptables -t nat -D POSTROUTING -o tailscale0 -d 192.168.110.0/24 ! -s 100.64.0.0/10 -m comment --comment banacha-stopgap -j MASQUERADE
+
+[Install]
+WantedBy=multi-user.target
