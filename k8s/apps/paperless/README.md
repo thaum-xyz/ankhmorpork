@@ -82,7 +82,7 @@ PAPERLESS_ENABLE_COMPRESSION="0"
 
 ## Scans from banacha
 
-The scanner writes to the `scans` share on UNAS-Banacha (`192.168.110.3`).
+The scanner writes to `paperless/` in the `scans` share on UNAS-Banacha (`192.168.110.3`).
 `groat` (`manifests/groat/`), a single-replica Deployment, runs `rclone move`
 every 30 seconds into the `consume` PV, skipping files younger than 1 minute. It
 needs the banacha route from [`metal/banacha-stopgap.md`](../../../metal/banacha-stopgap.md)

@@ -1,4 +1,4 @@
-# Moves scans from UNAS-Banacha's `scans` share into paperless' consume dir.
+# Moves scans from UNAS-Banacha's `scans/paperless` folder into paperless' consume dir.
 # The scanner writes on its own LAN; this pulls across the site link and
 # deletes the source only after a verified copy, so nothing piles up there.
 apiVersion: apps/v1
@@ -41,8 +41,8 @@ spec:
               trap 'stop=1' TERM INT
               stop=0
               while [ "$stop" = 0 ]; do
-                files=$(rclone lsf --files-only banacha:scans $F) || exit 1
-                [ -z "$files" ] || rclone move banacha:scans /consume $F \
+                files=$(rclone lsf --files-only banacha:scans/paperless $F) || exit 1
+                [ -z "$files" ] || rclone move banacha:scans/paperless /consume $F \
                   --log-level INFO --stats 0 --stats-log-level DEBUG || exit 1
                 sleep 30 & wait $!
               done
