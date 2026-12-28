@@ -9,11 +9,11 @@ on:
     branches: [master]
 
 env:
-  golang-version: 1.27.4
+  golang-version: 1.27.5
   kubeconform-version: v0.8.0
   kustomize-version: v5.8.3
-  yq-version: v4.54.3
-  shellcheck-version: v0.11.0
+  yq-version: v4.55.1
+  shellcheck-version: v0.12.0
 
 jobs:
   manifests:
