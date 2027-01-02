@@ -1,0 +1,76 @@
+---
+# Pushes k8s/ plus generated luggage (hack/luggage-render.py) as a signed OCI
+# artifact; Flux follows its `latest` tag. On pull requests it only renders.
+name: publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+env:
+  golang-version: 1.27.4
+  flate-version: v0.8.2
+  luggage-image: docker.io/library/busybox:1.38.0
+  artifact: ghcr.io/thaum-xyz/ankhmorpork
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '${{ env.golang-version }}'
+      - run: go install github.com/home-operations/flate/cmd/flate@${{ env.flate-version }}
+      - run: make luggage-test
+      - run: ./hack/luggage-render.py --puller ${{ env.luggage-image }}
+
+  publish:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Flux follows `latest` only, so a newer commit makes an older run moot.
+    concurrency:
+      group: publish
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '${{ env.golang-version }}'
+      - run: go install github.com/home-operations/flate/cmd/flate@${{ env.flate-version }}
+      - uses: fluxcd/flux2/action@v2.10.2
+      - uses: sigstore/cosign-installer@v4.1.4
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Fails open: a render error still stages k8s/, with fewer or no Jobs.
+      - id: render
+        continue-on-error: true
+        run: ./hack/luggage-render.py --puller ${{ env.luggage-image }} --out "$RUNNER_TEMP/stage"
+      - id: push
+        run: |
+          digest=$(flux push artifact "oci://${{ env.artifact }}:${GITHUB_SHA}" \
+            --path="$RUNNER_TEMP/stage" \
+            --source="${{ github.server_url }}/${{ github.repository }}" \
+            --revision="${GITHUB_REF_NAME}@sha1:${GITHUB_SHA}" \
+            --output=json | jq -r '.repository + "@" + .digest')
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - run: cosign sign --yes "${{ steps.push.outputs.digest }}"
+      - run: flux tag artifact "oci://${{ env.artifact }}:${GITHUB_SHA}" --tag latest
+      - if: steps.render.outcome == 'failure'
+        run: |
+          echo "::error::luggage render failed; published without complete pre-pull Jobs"
+          exit 1
